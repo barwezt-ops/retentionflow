@@ -1,191 +1,378 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RetentionFlow | Short-Form Video Editing</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-:root { 
-  --lime: #cbf135; 
-  --lime-glow: rgba(203, 241, 53, 0.4);
-  --black: #0b0b0a; 
-  --card: #131312; 
-  --border: rgba(255,255,255,0.07); 
-  --muted: #4a4a47; 
-  --text: #edeade; 
-  --text2: #6e6e6a; 
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: oklch(0.965 0.008 80);
+  --paper: oklch(0.985 0.005 80);
+  --ink: oklch(0.16 0.012 80);
+  --inkSoft: oklch(0.32 0.012 80);
+  --accent: oklch(0.62 0.16 50);
+  --accentInk: oklch(0.42 0.14 50);
+  --accentSoft: oklch(0.93 0.04 60);
+  --accentGlow: oklch(0.62 0.16 50 / 0.22);
+  --muted: oklch(0.55 0.012 80);
+  --dim: oklch(0.72 0.010 80);
+  --rule: oklch(0.88 0.008 80);
+  --ruleSoft: oklch(0.93 0.006 80);
+  --card: oklch(0.945 0.010 80);
 }
-body { 
-  font-family: 'DM Sans', sans-serif; 
-  background: var(--black); 
-  color: var(--text); 
+
+html, body {
+  font-family: 'Geist', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--black); }
-::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+body.intro-active { overflow: hidden; height: 100vh; }
 
-/* Nav */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ─── INTRO OVERLAY ─── */
+#intro-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: #0a0a0a;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#intro-overlay.dismissed {
+  opacity: 0;
+  pointer-events: none;
+}
+#root {
+  position: absolute; inset: 0;
+  width: 100vw; height: 100vh;
+}
+#skip-btn {
+  position: fixed; top: 22px; right: 26px; z-index: 1010;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: rgba(246,244,239,0.65);
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 9px 16px;
+  cursor: pointer; border-radius: 4px;
+  transition: all 0.22s ease;
+  opacity: 0;
+  animation: fadeBtn 0.6s 1.8s forwards;
+}
+#skip-btn:hover {
+  background: rgba(255,255,255,0.12);
+  color: rgba(246,244,239,0.95);
+  border-color: rgba(255,255,255,0.24);
+}
+@keyframes fadeBtn { to { opacity: 1; } }
+
+/* ─── MAIN SITE ─── */
+#main-site {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#main-site.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ─── NAV ─── */
 nav {
-  display: flex; justify-content: space-between; align-items: center; 
-  padding: 22px 52px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; 
-  background: rgba(11,11,10,0.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 52px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: oklch(0.965 0.008 80 / 0.85);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid var(--rule);
   transition: padding 0.4s ease, background 0.4s ease;
 }
-.logo { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; letter-spacing: 0.05em; cursor: pointer;}
-.logo b { color: var(--lime); font-weight: 400; }
-.nav-btn {
-  background: var(--lime); color: var(--black); padding: 12px 26px; 
-  font-size: 11px; font-weight: 600; letter-spacing: 0.12em; 
-  text-transform: uppercase; text-decoration: none; border-radius: 4px;
-  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-  box-shadow: 0 0 0 rgba(203, 241, 53, 0);
+.logo {
+  font-size: 20px; font-weight: 400;
+  letter-spacing: -0.035em; cursor: pointer;
+  color: var(--ink);
 }
-.nav-btn:hover { 
+.logo b { font-weight: 800; color: var(--accent); }
+.nav-btn {
+  background: var(--ink); color: var(--bg);
+  padding: 11px 24px;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  text-decoration: none; border-radius: 4px;
+  transition: all 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-btn:hover {
+  background: var(--accent);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px var(--lime-glow);
+  box-shadow: 0 10px 24px var(--accentGlow);
 }
 
-/* Hero */
-.hero { padding: 180px 52px 120px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+/* ─── HERO ─── */
+.hero {
+  padding: 180px 52px 120px;
+  border-bottom: 1px solid var(--rule);
+  position: relative; overflow: hidden;
+}
 .hero::before {
-  content: ''; position: absolute; top: -30%; left: -10%; width: 60%; height: 60%;
-  background: radial-gradient(circle, var(--lime-glow) 0%, transparent 60%);
-  filter: blur(120px); opacity: 0.35; z-index: 0; pointer-events: none;
+  content: ''; position: absolute;
+  top: -20%; left: -8%; width: 60%; height: 60%;
+  background: radial-gradient(circle, var(--accentGlow) 0%, transparent 65%);
+  filter: blur(140px); opacity: 0.7;
+  z-index: 0; pointer-events: none;
 }
 .hero > * { position: relative; z-index: 1; }
-.hero-eyebrow { 
-  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; 
-  color: var(--muted); margin-bottom: 36px; display: flex; align-items: center; gap: 10px;
-  opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 0.2s forwards cubic-bezier(0.16, 1, 0.3, 1);
+.hero-eyebrow {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 36px;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; transform: translateY(20px);
 }
-.hero-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--lime); }
-h1 { 
-  font-family: 'Cormorant Garamond', serif; font-size: clamp(56px, 8vw, 112px); 
-  font-weight: 300; line-height: 0.93; letter-spacing: -0.01em; max-width: 900px; margin-bottom: 52px;
+.hero-eyebrow.anim {
+  animation: fadeUp 0.8s 0.1s forwards cubic-bezier(0.16, 1, 0.3, 1);
 }
-.word { display: inline-block; opacity: 0; transform: translateY(30px) rotate(2deg); transform-origin: left bottom; }
-h1 i { font-style: italic; color: var(--lime); }
-.hero-foot { 
+.hero-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--accent); }
+h1 {
+  font-size: clamp(54px, 8vw, 112px);
+  font-weight: 400; line-height: 0.93;
+  letter-spacing: -0.035em;
+  max-width: 920px; margin-bottom: 56px;
+  color: var(--ink);
+}
+.word { display: inline-block; opacity: 0; transform: translateY(28px) rotate(0.8deg); transform-origin: left bottom; }
+h1 i, h1 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-weight: 400;
+  color: var(--accent);
+}
+.hero-foot {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 40px;
-  opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 0.8s forwards cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0; transform: translateY(20px);
 }
-.hero-sub { font-size: 15px; color: var(--text2); line-height: 1.8; max-width: 420px; font-weight: 300; }
-.btn { 
-  background: var(--lime); color: var(--black); padding: 16px 36px; 
-  font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; 
+.hero-foot.anim {
+  animation: fadeUp 0.8s 0.9s forwards cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-sub { font-size: 15px; color: var(--muted); line-height: 1.85; max-width: 420px; font-weight: 300; }
+.btn {
+  background: var(--ink); color: var(--bg);
+  padding: 15px 34px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
   text-decoration: none; white-space: nowrap; flex-shrink: 0; border-radius: 4px;
-  transition: all 0.3s ease; position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
+  transition: all 0.3s ease; position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 8px;
 }
 .btn::after {
   content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-  transition: all 0.5s ease;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  transition: all 0.55s ease;
 }
-.btn:hover { box-shadow: 0 10px 30px var(--lime-glow); transform: translateY(-3px); }
+.btn:hover { background: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 30px var(--accentGlow); }
 .btn:hover::after { left: 100%; }
 
-/* Ticker */
-.ticker { border-bottom: 1px solid var(--border); overflow: hidden; padding: 18px 0; background: var(--card); }
-.ticker-inner { display: flex; width: max-content; animation: tick 25s linear infinite; }
-.t-item { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); padding: 0 32px; display: flex; align-items: center; gap: 32px; white-space: nowrap; font-weight: 500;}
-.t-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--lime); flex-shrink: 0; box-shadow: 0 0 8px var(--lime); }
+/* ─── TICKER ─── */
+.ticker {
+  border-bottom: 1px solid var(--rule);
+  border-top: 1px solid var(--ruleSoft);
+  overflow: hidden; padding: 16px 0; background: var(--card);
+}
+.ticker-inner { display: flex; width: max-content; animation: tick 30s linear infinite; }
+.t-item {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); padding: 0 36px;
+  display: flex; align-items: center; gap: 36px; white-space: nowrap;
+}
+.t-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* Section Defaults */
-.section { padding: 120px 52px; border-bottom: 1px solid var(--border); }
-.block-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 64px; display: flex; align-items: center; gap: 12px;}
-.block-label::after { content: ''; flex-grow: 1; height: 1px; background: var(--border); max-width: 200px; }
-.reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+/* ─── SECTIONS ─── */
+.section { padding: 110px 52px; border-bottom: 1px solid var(--rule); }
+.block-label {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 60px;
+  display: flex; align-items: center; gap: 14px;
+}
+.block-label::after { content: ''; flex-grow: 1; height: 1px; background: var(--ruleSoft); max-width: 160px; }
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
 .reveal.active { opacity: 1; transform: translateY(0); }
 
-/* Work Grid */
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border);}
-.card { background: var(--card); padding: 48px 40px; position: relative; overflow: hidden; transition: background 0.4s ease, transform 0.4s ease; cursor: crosshair; }
+/* ─── WORK GRID ─── */
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.card {
+  background: var(--bg); padding: 48px 40px;
+  position: relative; overflow: hidden;
+  transition: background 0.35s ease;
+  cursor: default;
+}
 .card::before {
   content: ''; position: absolute; inset: 0; opacity: 0;
-  background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.03), transparent 40%);
+  background: radial-gradient(560px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--accentGlow), transparent 40%);
   transition: opacity 0.3s ease; pointer-events: none;
 }
 .card:hover::before { opacity: 1; }
-.card:hover { background: #181817; z-index: 1;}
-.card-n { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: var(--muted); margin-bottom: 32px; transition: color 0.3s; }
-.card:hover .card-n { color: var(--lime); }
-.card-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lime); margin-bottom: 16px; display: inline-block; padding: 4px 10px; background: rgba(203, 241, 53, 0.1); border-radius: 100px;}
-.card-title { font-size: 18px; color: var(--text); margin-bottom: 16px; line-height: 1.4; font-weight: 400; }
-.card-body { font-size: 14px; color: var(--text2); line-height: 1.8; font-weight: 300; }
-.card-line { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--lime); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-.card:hover .card-line { transform: scaleX(1); }
-
-/* Videos Grid */
-.vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-.vcard { border: 1px solid var(--border); overflow: hidden; background: var(--card); transition: all 0.4s ease; border-radius: 8px; transform: translateY(0); }
-.vcard:hover { border-color: rgba(203, 241, 53, 0.4); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
-.vthumb { aspect-ratio: 9/16; position: relative; background: #0e0e0d; overflow: hidden; }
-.vthumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.4), transparent); pointer-events: none; }
-.vthumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; transition: transform 0.5s ease; filter: grayscale(40%) contrast(1.1); }
-.vcard:hover .vthumb iframe { filter: grayscale(0%) contrast(1); transform: scale(1.03); }
-.vinfo { padding: 24px; border-top: 1px solid var(--border); background: rgba(19, 19, 18, 0.9); position: relative; z-index: 1;}
-.vinfo-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lime); margin-bottom: 8px; }
-.vinfo-title { font-size: 15px; color: var(--text); font-weight: 400; }
-
-/* Process */
-.process { display: grid; grid-template-columns: 1fr 1.5fr; gap: 100px; }
-.process-left { position: sticky; top: 120px; height: max-content; }
-.process-left h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(48px, 6vw, 72px); font-weight: 300; line-height: 1.05; margin-top: 24px; }
-.process-left h2 i { font-style: italic; color: var(--lime); }
-.steps { display: flex; flex-direction: column; }
-.step { display: grid; grid-template-columns: 40px 1fr; gap: 24px; padding: 40px 0; border-bottom: 1px solid var(--border); transition: background 0.3s; position: relative; overflow: hidden; }
-.step::before { content:''; position: absolute; left: 0; bottom: 0; height: 1px; width: 0; background: var(--lime); transition: width 0.5s ease; }
-.step:hover::before { width: 100%; }
-.step:first-child { border-top: 1px solid var(--border); }
-.step-i { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: var(--lime); font-weight: 600; }
-.step-title { font-size: 18px; font-weight: 400; color: var(--text); margin-bottom: 12px; }
-.step-body { font-size: 15px; color: var(--text2); line-height: 1.8; font-weight: 300; }
-
-/* Bottom CTA */
-.bottom { padding: 140px 52px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; border-bottom: 1px solid var(--border); position: relative; overflow: hidden;}
-.bottom::after {
-  content: ''; position: absolute; right: -10%; bottom: -20%; width: 50vw; height: 50vw;
-  background: radial-gradient(circle, var(--lime-glow) 0%, transparent 70%);
-  filter: blur(120px); opacity: 0.2; pointer-events: none;
+.card:hover { background: var(--card); }
+.card-top {
+  position: absolute; top: 0; left: 0; right: 100%; height: 2px;
+  background: var(--accent);
+  transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.bottom h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(64px, 8vw, 100px); font-weight: 300; line-height: 0.95; }
-.bottom h2 i { font-style: italic; color: var(--lime); }
-.bottom-right p { font-size: 16px; color: var(--text2); line-height: 1.9; font-weight: 300; margin-bottom: 40px; max-width: 400px; }
+.card:hover .card-top { right: 0; }
+.card-n {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-size: 14px; color: var(--dim); margin-bottom: 30px;
+  transition: color 0.3s;
+}
+.card:hover .card-n { color: var(--accent); }
+.card-tag {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 9px; font-weight: 500; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+}
+.card-title { font-size: 17px; color: var(--ink); margin-bottom: 14px; line-height: 1.42; font-weight: 400; }
+.card-body { font-size: 13px; color: var(--muted); line-height: 1.85; font-weight: 300; }
 
-/* Footer */
-footer { padding: 32px 52px; display: flex; justify-content: space-between; align-items: center; background: var(--card); }
-.f-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 300; color: var(--muted); }
-.f-logo b { color: var(--lime); font-weight: 400; }
-.f-copy { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+/* ─── VIDEOS ─── */
+.vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.vcard {
+  border: 1px solid var(--rule); overflow: hidden; background: var(--card);
+  border-radius: 10px; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); transform: translateY(0);
+}
+.vcard:hover { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 22px 50px oklch(0.16 0.012 80 / 0.10); }
+.vthumb { aspect-ratio: 9/16; position: relative; background: var(--card); overflow: hidden; }
+.vthumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; transition: transform 0.6s ease; }
+.vcard:hover .vthumb iframe { transform: scale(1.04); }
+.vinfo { padding: 22px 24px; border-top: 1px solid var(--rule); }
+.vinfo-tag {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 9px; font-weight: 500; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+}
+.vinfo-title { font-size: 14px; color: var(--ink); font-weight: 400; }
 
-/* Animations */
-@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+/* ─── PROCESS ─── */
+.process { display: grid; grid-template-columns: 1fr 1.5fr; gap: 100px; }
+.process-left { position: sticky; top: 130px; height: max-content; }
+.process-left h2 {
+  font-size: clamp(44px, 5.5vw, 70px); font-weight: 400;
+  line-height: 1.05; margin-top: 22px; letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.process-left h2 i, .process-left h2 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-weight: 400;
+  color: var(--accent);
+}
+.steps { display: flex; flex-direction: column; }
+.step {
+  display: grid; grid-template-columns: 36px 1fr; gap: 22px;
+  padding: 36px 0; border-bottom: 1px solid var(--rule);
+  position: relative; overflow: hidden;
+}
+.step::after {
+  content: ''; position: absolute; left: 0; bottom: 0;
+  height: 1px; width: 0; background: var(--accent);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.step:hover::after { width: 100%; }
+.step:first-child { border-top: 1px solid var(--rule); }
+.step-i {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-size: 18px; color: var(--accent); padding-top: 2px;
+}
+.step-title { font-size: 17px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+.step-body { font-size: 14px; color: var(--muted); line-height: 1.8; font-weight: 300; }
 
-/* Media Queries */
-@media(max-width: 900px) {
-  .process { grid-template-columns: 1fr; gap: 60px; }
+/* ─── CTA ─── */
+.bottom {
+  padding: 140px 52px;
+  background: var(--ink); color: var(--bg);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  align-items: center; border-bottom: 1px solid var(--rule);
+  position: relative; overflow: hidden;
+}
+.bottom::after {
+  content: ''; position: absolute; right: -8%; bottom: -25%; width: 50vw; height: 50vw;
+  background: radial-gradient(circle, var(--accentGlow) 0%, transparent 70%);
+  filter: blur(120px); opacity: 0.85; pointer-events: none;
+}
+.bottom h2 {
+  font-size: clamp(56px, 7vw, 98px); font-weight: 400; line-height: 0.95;
+  letter-spacing: -0.035em;
+  position: relative; z-index: 1;
+}
+.bottom h2 i, .bottom h2 em {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-weight: 400;
+  color: var(--accent);
+}
+.bottom-right { position: relative; z-index: 1; }
+.bottom-right p { font-size: 16px; color: oklch(0.965 0.008 80 / 0.55); line-height: 1.9; font-weight: 300; margin-bottom: 40px; max-width: 400px; }
+.btn-light {
+  background: var(--bg); color: var(--ink);
+  padding: 15px 34px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; border-radius: 4px;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: all 0.3s ease;
+}
+.btn-light:hover { background: var(--accent); color: var(--bg); transform: translateY(-3px); box-shadow: 0 12px 30px var(--accentGlow); }
+
+/* ─── FOOTER ─── */
+footer {
+  padding: 28px 52px; display: flex; justify-content: space-between; align-items: center;
+  background: var(--ink); color: var(--bg);
+  border-top: 1px solid oklch(0.965 0.008 80 / 0.08);
+}
+.f-logo { font-size: 17px; font-weight: 400; color: oklch(0.965 0.008 80 / 0.4); letter-spacing: -0.02em; }
+.f-logo b { font-weight: 800; color: var(--accent); }
+.f-copy { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: oklch(0.965 0.008 80 / 0.3); }
+
+/* ─── KEYFRAMES ─── */
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0) rotate(0deg); } }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  nav, .hero, .section, .bottom, footer { padding-left: 24px; padding-right: 24px; }
+  nav { padding-top: 18px; padding-bottom: 18px; }
+  .process { grid-template-columns: 1fr; gap: 48px; }
   .process-left { position: static; }
-  .bottom { grid-template-columns: 1fr; gap: 40px; text-align: center; justify-items: center; }
+  .bottom { grid-template-columns: 1fr; gap: 48px; text-align: center; justify-items: center; }
   .bottom-right p { text-align: center; }
-  .hero { padding: 160px 24px 80px; }
-  nav, .section, .bottom, footer { padding-left: 24px; padding-right: 24px; }
-  .hero-foot { flex-direction: column; align-items: flex-start; }
+  .hero-foot { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .hero { padding: 150px 24px 80px; }
+  .card { padding: 36px 28px; }
 }
 </style>
 </head>
-<body>
+<body class="intro-active">
+
+<!-- ─── INTRO OVERLAY ─── -->
+<div id="intro-overlay">
+  <div id="root" data-screen-label="t=00s"></div>
+  <button id="skip-btn">Skip →</button>
+</div>
+
+<!-- ─── MAIN SITE ─── -->
+<div id="main-site">
 
 <nav>
-  <div class="logo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Retention<b>Flow</b></div>
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">Retention<b>Flow</b></div>
   <a href="mailto:barwezt@gmail.com" class="nav-btn">Get in Touch ↗</a>
 </nav>
 
@@ -207,58 +394,52 @@ footer { padding: 32px 52px; display: flex; justify-content: space-between; alig
 
 <section class="section work">
   <div class="block-label reveal">What we do</div>
-  <div class="grid reveal" style="transition-delay: 0.1s;">
-    <div class="card">
+  <div class="grid reveal" style="transition-delay:0.1s">
+    <div class="card"><div class="card-top"></div>
       <div class="card-n">— 01</div>
       <div class="card-tag">Real Estate</div>
       <div class="card-title">Clips that pull in buyers before they even know why</div>
       <div class="card-body">Your market takes turned into shorts that reach people who'd never find your long-form.</div>
-      <div class="card-line"></div>
     </div>
-    <div class="card">
+    <div class="card"><div class="card-top"></div>
       <div class="card-n">— 02</div>
       <div class="card-tag">Finance & Business</div>
       <div class="card-title">Big ideas compressed into 30 seconds flat</div>
       <div class="card-body">Dense content, sharp hooks. The kind of clip people screenshot and send to their group chat.</div>
-      <div class="card-line"></div>
     </div>
-    <div class="card">
+    <div class="card"><div class="card-top"></div>
       <div class="card-n">— 03</div>
       <div class="card-tag">Fitness & Health</div>
       <div class="card-title">Fast, punchy edits built to be saved</div>
       <div class="card-body">Energy and pacing dialled in so people bookmark it before they've finished watching.</div>
-      <div class="card-line"></div>
     </div>
-    <div class="card">
+    <div class="card"><div class="card-top"></div>
       <div class="card-n">— 04</div>
       <div class="card-tag">Podcasts</div>
       <div class="card-title">We find the 45 seconds that travel on their own</div>
       <div class="card-body">We watch the whole thing. You get the clip that makes strangers subscribe.</div>
-      <div class="card-line"></div>
     </div>
-    <div class="card">
+    <div class="card"><div class="card-top"></div>
       <div class="card-n">— 05</div>
       <div class="card-tag">Gaming</div>
       <div class="card-title">The moment, before they can scroll past it</div>
       <div class="card-body">Chaos, reaction, twist — framed so it lands in the first two seconds.</div>
-      <div class="card-line"></div>
     </div>
-    <div class="card">
+    <div class="card"><div class="card-top"></div>
       <div class="card-n">— 06</div>
       <div class="card-tag">Lifestyle & Travel</div>
       <div class="card-title">The emotion that makes people share without asking</div>
       <div class="card-body">We find the contrast and surprise buried in your footage that makes content actually travel.</div>
-      <div class="card-line"></div>
     </div>
   </div>
 </section>
 
 <section class="section videos">
   <div class="block-label reveal">Selected work</div>
-  <div class="vgrid reveal" style="transition-delay: 0.1s;">
+  <div class="vgrid reveal" style="transition-delay:0.1s">
     <div class="vcard">
       <div class="vthumb">
-        <iframe src="https://www.youtube.com/embed/8bA5B7gIMRg?controls=0&modestbranding=1&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        <iframe src="https://www.youtube.com/embed/8bA5B7gIMRg?controls=0&modestbranding=1&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy"></iframe>
       </div>
       <div class="vinfo">
         <div class="vinfo-tag">Edit 001</div>
@@ -267,7 +448,7 @@ footer { padding: 32px 52px; display: flex; justify-content: space-between; alig
     </div>
     <div class="vcard">
       <div class="vthumb">
-        <iframe src="https://www.youtube.com/embed/dgtkaOS3tVg?controls=0&modestbranding=1&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        <iframe src="https://www.youtube.com/embed/dgtkaOS3tVg?controls=0&modestbranding=1&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy"></iframe>
       </div>
       <div class="vinfo">
         <div class="vinfo-tag">Edit 002</div>
@@ -276,7 +457,7 @@ footer { padding: 32px 52px; display: flex; justify-content: space-between; alig
     </div>
     <div class="vcard">
       <div class="vthumb">
-        <iframe src="https://www.youtube.com/embed/tICQji7iR9U?controls=0&modestbranding=1&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        <iframe src="https://www.youtube.com/embed/tICQji7iR9U?controls=0&modestbranding=1&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" loading="lazy"></iframe>
       </div>
       <div class="vinfo">
         <div class="vinfo-tag">Edit 003</div>
@@ -291,31 +472,43 @@ footer { padding: 32px 52px; display: flex; justify-content: space-between; alig
     <div class="block-label">How it works</div>
     <h2>Simple.<br><i>Fast.</i><br>Effective.</h2>
   </div>
-  <div class="steps reveal" style="transition-delay: 0.1s;">
+  <div class="steps reveal" style="transition-delay:0.1s">
     <div class="step">
       <div class="step-i">i.</div>
-      <div><div class="step-title">We find the moments</div><div class="step-body">We watch your content and identify what actually has viral potential — not just the obvious bits.</div></div>
+      <div>
+        <div class="step-title">We find the moments</div>
+        <div class="step-body">We watch your content and identify what actually has viral potential — not just the obvious bits.</div>
+      </div>
     </div>
     <div class="step">
       <div class="step-i">ii.</div>
-      <div><div class="step-title">We engineer the hook</div><div class="step-body">Every clip opens with something that stops the scroll in the first 2 seconds. No hook, no clip.</div></div>
+      <div>
+        <div class="step-title">We engineer the hook</div>
+        <div class="step-body">Every clip opens with something that stops the scroll in the first 2 seconds. No hook, no clip.</div>
+      </div>
     </div>
     <div class="step">
       <div class="step-i">iii.</div>
-      <div><div class="step-title">We format for each platform</div><div class="step-body">Captions, pacing, aspect ratio — optimised for Reels, Shorts, and TikTok separately.</div></div>
+      <div>
+        <div class="step-title">We format for each platform</div>
+        <div class="step-body">Captions, pacing, aspect ratio — optimised for Reels, Shorts, and TikTok separately.</div>
+      </div>
     </div>
     <div class="step">
       <div class="step-i">iv.</div>
-      <div><div class="step-title">Delivered in 24 hours</div><div class="step-body">Fast, revised until it's right. No delays, no chasing.</div></div>
+      <div>
+        <div class="step-title">Delivered in 24 hours</div>
+        <div class="step-body">Fast, revised until it's right. No delays, no chasing.</div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="bottom">
   <h2 class="reveal">Ready to<br><i>retain</i><br>more?</h2>
-  <div class="bottom-right reveal" style="transition-delay: 0.1s;">
+  <div class="bottom-right reveal" style="transition-delay:0.1s">
     <p>The clips do the talking. Let's talk about what we can do for your channel.</p>
-    <a href="mailto:barwezt@gmail.com" class="btn">Get in touch ↗</a>
+    <a href="mailto:barwezt@gmail.com" class="btn-light">Get in touch ↗</a>
   </div>
 </section>
 
@@ -324,71 +517,733 @@ footer { padding: 32px 52px; display: flex; justify-content: space-between; alig
   <div class="f-copy">© 2026 RetentionFlow</div>
 </footer>
 
-<script>
-  // Hero Text Animation
-  const title = document.getElementById('hero-title');
-  const text = title.innerHTML;
-  
-  // Custom splitting to handle the <i> tag properly
-  const splitText = text.split(/(<[^>]*>)/).map((part, index) => {
-    if(part.startsWith('<') && part.endsWith('>')) return part;
-    if(part.trim() === '') return part;
-    
-    return part.split(/(\s+)/).map(word => {
-      if(word.trim() === '') return word;
-      return `<span class="word">${word}</span>`;
-    }).join('');
-  }).join('');
-  
-  title.innerHTML = splitText;
-  
-  const words = title.querySelectorAll('.word');
-  words.forEach((word, i) => {
-    word.style.animation = `fadeUp 0.8s ${i * 0.1}s forwards cubic-bezier(0.16, 1, 0.3, 1)`;
-  });
+</div><!-- /#main-site -->
 
-  // Intersection Observer for Scroll Reveals
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.1
+<!-- React + Babel for the intro animation -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="env,react">
+/* ═══════════════════════════════════════════════════════════════════════════
+   animations.jsx — Stage / Sprite / Easing / interpolation primitives
+   ═════════════════════════════════════════════════════════════════════════ */
+
+const Easing = {
+  linear: (t) => t,
+  easeInQuad:    (t) => t * t,
+  easeOutQuad:   (t) => t * (2 - t),
+  easeInOutQuad: (t) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t),
+  easeInCubic:    (t) => t * t * t,
+  easeOutCubic:   (t) => (--t) * t * t + 1,
+  easeInOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1),
+  easeInQuart:    (t) => t * t * t * t,
+  easeOutQuart:   (t) => 1 - (--t) * t * t * t,
+  easeInOutQuart: (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - 8 * (--t) * t * t * t),
+  easeInExpo:  (t) => (t === 0 ? 0 : Math.pow(2, 10 * (t - 1))),
+  easeOutExpo: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+  easeInSine:    (t) => 1 - Math.cos((t * Math.PI) / 2),
+  easeOutSine:   (t) => Math.sin((t * Math.PI) / 2),
+  easeInOutSine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+  easeOutBack: (t) => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  },
+};
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+const TimelineContext = React.createContext({ time: 0, duration: 10, playing: false });
+const useTime = () => React.useContext(TimelineContext).time;
+const useTimeline = () => React.useContext(TimelineContext);
+
+const SpriteContext = React.createContext({ localTime: 0, progress: 0, duration: 0 });
+const useSprite = () => React.useContext(SpriteContext);
+
+function Sprite({ start = 0, end = Infinity, children, keepMounted = false }) {
+  const { time } = useTimeline();
+  const visible = time >= start && time <= end;
+  if (!visible && !keepMounted) return null;
+  const duration = end - start;
+  const localTime = Math.max(0, time - start);
+  const progress = duration > 0 && isFinite(duration) ? clamp(localTime / duration, 0, 1) : 0;
+  const value = { localTime, progress, duration, visible };
+  return (
+    <SpriteContext.Provider value={value}>
+      {typeof children === 'function' ? children(value) : children}
+    </SpriteContext.Provider>
+  );
+}
+
+function Stage({
+  width = 1080, height = 1080, duration = 15,
+  background = '#f3efe7',
+  loop = false, autoplay = true, onEnd,
+  children,
+}) {
+  const [time, setTime] = React.useState(0);
+  const [playing, setPlaying] = React.useState(autoplay);
+  const [scale, setScale] = React.useState(1);
+
+  const stageRef = React.useRef(null);
+  const rafRef = React.useRef(null);
+  const lastTsRef = React.useRef(null);
+  const onEndRef = React.useRef(onEnd);
+  const onEndCalledRef = React.useRef(false);
+  React.useEffect(() => { onEndRef.current = onEnd; }, [onEnd]);
+
+  React.useEffect(() => {
+    if (!stageRef.current) return;
+    const el = stageRef.current;
+    const measure = () => {
+      const s = Math.min(el.clientWidth / width, el.clientHeight / height);
+      setScale(Math.max(0.05, s));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, [width, height]);
+
+  React.useEffect(() => {
+    if (!playing) { lastTsRef.current = null; return; }
+    const step = (ts) => {
+      if (lastTsRef.current == null) lastTsRef.current = ts;
+      const dt = (ts - lastTsRef.current) / 1000;
+      lastTsRef.current = ts;
+      setTime((t) => {
+        let next = t + dt;
+        if (next >= duration) {
+          if (loop) { next = next % duration; }
+          else {
+            next = duration;
+            setPlaying(false);
+            if (!onEndCalledRef.current && onEndRef.current) {
+              onEndCalledRef.current = true;
+              setTimeout(onEndRef.current, 0);
+            }
+          }
+        }
+        return next;
+      });
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); lastTsRef.current = null; };
+  }, [playing, duration, loop]);
+
+  const ctxValue = React.useMemo(
+    () => ({ time, duration, playing }),
+    [time, duration, playing]
+  );
+
+  return (
+    <div ref={stageRef} style={{
+      position: 'absolute', inset: 0,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: '#0a0a0a', overflow: 'hidden',
+    }}>
+      <div style={{
+        width, height, background,
+        position: 'relative',
+        transform: `scale(${scale})`,
+        transformOrigin: 'center',
+        flexShrink: 0,
+        boxShadow: '0 30px 90px rgba(0,0,0,0.45)',
+        overflow: 'hidden',
+      }}>
+        <TimelineContext.Provider value={ctxValue}>
+          {children}
+        </TimelineContext.Provider>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   components.jsx — design tokens + visual components
+   ═════════════════════════════════════════════════════════════════════════ */
+
+const RF_PALETTE = {
+  bg:        'oklch(0.965 0.008 80)',
+  paper:     'oklch(0.985 0.005 80)',
+  ink:       'oklch(0.16 0.012 80)',
+  inkSoft:   'oklch(0.32 0.012 80)',
+  muted:     'oklch(0.55 0.012 80)',
+  dim:       'oklch(0.72 0.010 80)',
+  rule:      'oklch(0.88 0.008 80)',
+  ruleSoft:  'oklch(0.93 0.006 80)',
+  accent:    'oklch(0.62 0.16 50)',
+  accentInk: 'oklch(0.42 0.14 50)',
+  accentSoft:'oklch(0.93 0.04 60)',
+};
+
+const RF_FONT = {
+  sans:  '"Geist", system-ui, sans-serif',
+  serif: '"Instrument Serif", "Times New Roman", serif',
+  mono:  '"Geist Mono", ui-monospace, monospace',
+};
+
+const RF_CARDS = [
+  { id: 1,  label: 'EDIT 014', tag: 'PODCAST',     hue: 32, l: 0.36, dur: '0:38' },
+  { id: 2,  label: 'EDIT 022', tag: 'FINANCE',     hue: 65, l: 0.42, dur: '0:22' },
+  { id: 3,  label: 'EDIT 003', tag: 'FITNESS',     hue: 18, l: 0.34, dur: '0:48' },
+  { id: 4,  label: 'EDIT 041', tag: 'GAMING',      hue: 248,l: 0.32, dur: '0:15' },
+  { id: 5,  label: 'EDIT 037', tag: 'REAL ESTATE', hue: 80, l: 0.40, dur: '0:52' },
+  { id: 6,  label: 'EDIT 018', tag: 'LIFESTYLE',   hue: 48, l: 0.36, dur: '0:29' },
+  { id: 7,  label: 'EDIT 029', tag: 'PODCAST',     hue: 90, l: 0.34, dur: '0:41' },
+  { id: 8,  label: 'EDIT 011', tag: 'GAMING',      hue: 285,l: 0.30, dur: '0:18' },
+  { id: 9,  label: 'EDIT 045', tag: 'FINANCE',     hue: 60, l: 0.28, dur: '0:33' },
+  { id: 10, label: 'EDIT 027', tag: 'FITNESS',     hue: 24, l: 0.40, dur: '0:24' },
+  { id: 11, label: 'EDIT 008', tag: 'LIFESTYLE',   hue: 50, l: 0.32, dur: '0:36' },
+  { id: 12, label: 'EDIT 033', tag: 'REAL ESTATE', hue: 72, l: 0.38, dur: '0:55' },
+];
+
+function FeedCard({ card, width = 360, height = 640, dim = false, highlight = false }) {
+  const baseBg = `linear-gradient(155deg,
+    oklch(${card.l + 0.16} 0.05 ${card.hue}) 0%,
+    oklch(${card.l + 0.02} 0.06 ${card.hue}) 55%,
+    oklch(${card.l - 0.06} 0.04 ${card.hue}) 100%)`;
+  return (
+    <div style={{
+      width, height, borderRadius: 22, overflow: 'hidden', position: 'relative',
+      background: baseBg,
+      boxShadow: highlight
+        ? `0 28px 80px rgba(20,18,12,0.22), 0 0 0 2px ${RF_PALETTE.ink}`
+        : '0 8px 22px rgba(20,18,12,0.08)',
+      opacity: dim ? 0.22 : 1,
+      transition: 'opacity 240ms ease, box-shadow 240ms ease',
+      filter: dim ? 'saturate(0.5)' : 'none',
+    }}>
+      <div style={{
+        position: 'absolute', inset: 0,
+        background: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 12px)',
+        mixBlendMode: 'overlay',
+      }}/>
+      <div style={{
+        position: 'absolute', left: '50%', top: '54%',
+        width: width * 0.62, height: width * 0.62,
+        marginLeft: -(width * 0.62) / 2, marginTop: -(width * 0.62) / 2,
+        borderRadius: '50%',
+        background: `radial-gradient(circle at 35% 30%,
+          oklch(${card.l + 0.28} 0.04 ${card.hue}),
+          oklch(${card.l - 0.10} 0.05 ${card.hue}))`,
+        opacity: 0.7, filter: 'blur(0.5px)',
+      }}/>
+      {highlight && (
+        <div style={{
+          position: 'absolute', left: '50%', top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: 0, height: 0,
+          borderLeft: '14px solid rgba(255,255,255,0.85)',
+          borderTop: '10px solid transparent', borderBottom: '10px solid transparent',
+          filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.3))',
+        }}/>
+      )}
+      <div style={{
+        position: 'absolute', top: 18, left: 18, right: 18,
+        display: 'flex', justifyContent: 'space-between',
+        fontFamily: RF_FONT.mono, fontSize: 11, letterSpacing: '0.12em',
+        color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase',
+      }}>
+        <span>{card.tag}</span><span>{card.dur}</span>
+      </div>
+      <div style={{ position: 'absolute', bottom: 18, left: 18, right: 18 }}>
+        <div style={{
+          fontFamily: RF_FONT.mono, fontSize: 12, letterSpacing: '0.1em',
+          color: 'rgba(255,255,255,0.95)', marginBottom: 8,
+        }}>{card.label}</div>
+        <div style={{ height: 2, background: 'rgba(255,255,255,0.18)', borderRadius: 1, overflow: 'hidden' }}>
+          <div style={{
+            width: `${28 + (card.id * 7) % 50}%`, height: '100%',
+            background: 'rgba(255,255,255,0.9)',
+          }}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Logotype({ size = 88, color = RF_PALETTE.ink, accentColor = null }) {
+  return (
+    <span style={{
+      fontFamily: RF_FONT.sans, fontSize: size, color,
+      letterSpacing: '-0.045em', lineHeight: 1,
+      display: 'inline-flex', alignItems: 'baseline',
+    }}>
+      <span style={{ fontWeight: 400 }}>Retention</span>
+      <span style={{ fontWeight: 800, color: accentColor || color }}>Flow</span>
+    </span>
+  );
+}
+
+function SectionStamp({ index, label, color = RF_PALETTE.muted }) {
+  return (
+    <div style={{
+      fontFamily: RF_FONT.mono, fontSize: 13, letterSpacing: '0.18em',
+      color, textTransform: 'uppercase',
+      display: 'inline-flex', alignItems: 'center', gap: 10,
+    }}>
+      <span style={{ width: 6, height: 6, borderRadius: 3, background: RF_PALETTE.accent, display: 'inline-block' }}/>
+      <span>{String(index).padStart(2, '0')} / {label}</span>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   scenes.jsx — 5 scenes
+   ═════════════════════════════════════════════════════════════════════════ */
+
+function SceneScroll({ start, end }) {
+  return (
+    <Sprite start={start} end={end}>
+      {({ localTime, progress, duration }) => {
+        const yEase = Easing.easeInQuad(progress);
+        const y = 240 - yEase * 6400;
+        const blur = Math.min(7, yEase * 11);
+        const skewY = yEase * 1.6;
+        const capIn  = clamp((localTime - 0.35) / 0.55, 0, 1);
+        const capOut = clamp((localTime - (duration - 0.4)) / 0.4, 0, 1);
+        const capOpacity = Easing.easeOutCubic(capIn) * (1 - capOut);
+        const capY = (1 - Easing.easeOutCubic(capIn)) * 16;
+        const attnVal = 1.7 - yEase * 1.4;
+
+        return (
+          <React.Fragment>
+            <div style={{
+              position: 'absolute', left: 70, top: 0, bottom: 0, width: 470,
+              overflow: 'hidden',
+              maskImage: 'linear-gradient(to bottom, transparent 0, black 80px, black calc(100% - 80px), transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, black 80px, black calc(100% - 80px), transparent 100%)',
+            }}>
+              <div style={{
+                position: 'absolute', left: 55, top: 0,
+                transform: `translateY(${y}px) skewY(${-skewY}deg)`,
+                filter: `blur(${blur}px)`,
+                willChange: 'transform, filter',
+              }}>
+                {RF_CARDS.concat(RF_CARDS).map((c, i) => (
+                  <div key={i} style={{ marginBottom: 40 }}>
+                    <FeedCard card={c} width={360} height={640}/>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{
+              position: 'absolute', right: 70, top: 0, bottom: 0, width: 400,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+              padding: '130px 0 130px 0',
+              fontFamily: RF_FONT.sans, color: RF_PALETTE.ink,
+              opacity: capOpacity, transform: `translateY(${capY}px)`,
+            }}>
+              <div>
+                <SectionStamp index={1} label="SCROLL"/>
+                <div style={{
+                  marginTop: 28, fontSize: 64, fontWeight: 500,
+                  lineHeight: 1.02, letterSpacing: '-0.03em',
+                }}>
+                  They keep<br/>
+                  <span style={{
+                    fontFamily: RF_FONT.serif, fontStyle: 'italic',
+                    fontWeight: 400, color: RF_PALETTE.accent,
+                  }}>scrolling.</span>
+                </div>
+              </div>
+
+              <div style={{
+                fontFamily: RF_FONT.mono, fontSize: 13, letterSpacing: '0.14em',
+                color: RF_PALETTE.muted, textTransform: 'uppercase',
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>ATTENTION</span>
+                  <span style={{ color: RF_PALETTE.ink, fontVariantNumeric: 'tabular-nums' }}>
+                    {attnVal.toFixed(2)}s
+                  </span>
+                </div>
+                <div style={{ marginTop: 10, height: 1, background: RF_PALETTE.rule, position: 'relative' }}>
+                  <div style={{
+                    position: 'absolute', left: 0, top: 0, height: 1,
+                    width: `${(1 - yEase) * 100}%`,
+                    background: RF_PALETTE.ink,
+                  }}/>
+                </div>
+              </div>
+            </div>
+          </React.Fragment>
+        );
+      }}
+    </Sprite>
+  );
+}
+
+function SceneTimer({ start, end }) {
+  return (
+    <Sprite start={start} end={end}>
+      {({ localTime, duration }) => {
+        const tickAt = [0, 0.8, 1.6, 2.4];
+        let remaining = 3;
+        if (localTime >= tickAt[3]) remaining = 0;
+        else if (localTime >= tickAt[2]) remaining = 1;
+        else if (localTime >= tickAt[1]) remaining = 2;
+        const lastTick = tickAt.reduce((a, t) => (localTime >= t ? t : a), 0);
+        const sinceTick = localTime - lastTick;
+        const pulse = Math.max(0, 1 - sinceTick * 4.5);
+        const enterE = Easing.easeOutCubic(clamp(localTime / 0.45, 0, 1));
+        const exitT  = clamp((localTime - (duration - 0.4)) / 0.4, 0, 1);
+        const opacity = enterE * (1 - exitT);
+        const numScale = 1 + pulse * 0.045;
+        const isZero = remaining === 0;
+        const numColor = isZero ? RF_PALETTE.accent : RF_PALETTE.ink;
+
+        return (
+          <div style={{
+            position: 'absolute', inset: 0,
+            display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center',
+            fontFamily: RF_FONT.sans, color: RF_PALETTE.ink, opacity,
+          }}>
+            <div style={{ marginBottom: 36 }}>
+              <SectionStamp index={2} label="WINDOW"/>
+            </div>
+            <div style={{
+              fontFamily: RF_FONT.serif, fontStyle: 'italic', fontWeight: 400,
+              fontSize: 520, lineHeight: 0.88, letterSpacing: '-0.06em',
+              color: numColor, transform: `scale(${numScale})`,
+              transition: 'color 100ms', fontVariantNumeric: 'tabular-nums',
+            }}>{remaining}</div>
+            <div style={{
+              marginTop: 24, fontFamily: RF_FONT.sans,
+              fontSize: 38, fontWeight: 500, letterSpacing: '-0.02em',
+              color: RF_PALETTE.ink,
+            }}>seconds to hook them.</div>
+            <div style={{ marginTop: 56, display: 'flex', gap: 18 }}>
+              {[3, 2, 1].map((n) => {
+                const active = n <= remaining;
+                return (
+                  <div key={n} style={{
+                    width: 16, height: 16, borderRadius: 8,
+                    background: active ? RF_PALETTE.accent : 'transparent',
+                    border: `1.5px solid ${active ? RF_PALETTE.accent : RF_PALETTE.dim}`,
+                    transition: 'background 160ms, border-color 160ms',
+                  }}/>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }}
+    </Sprite>
+  );
+}
+
+function Annotations({ progress }) {
+  const items = [
+    { i: 0, dot: [485, 478], end: [630, 462], label: 'HOOK',   sub: '0:00 — 0:02' },
+    { i: 1, dot: [485, 614], end: [645, 612], label: 'PACE',   sub: '4 cuts / sec'    },
+    { i: 2, dot: [485, 778], end: [630, 794], label: 'PAYOFF', sub: '0:38 — share' },
+  ];
+  return (
+    <React.Fragment>
+      {items.map((a) => {
+        const local = clamp((progress - a.i * 0.22) * 2.4, 0, 1);
+        const lineP = Easing.easeOutCubic(clamp(local * 1.5, 0, 1));
+        const labelP = Easing.easeOutCubic(clamp((local - 0.5) * 2, 0, 1));
+        const dotP = Easing.easeOutBack(clamp(local * 2, 0, 1));
+        return (
+          <React.Fragment key={a.i}>
+            <div style={{
+              position: 'absolute', left: a.dot[0] - 6, top: a.dot[1] - 6,
+              width: 12, height: 12, borderRadius: 6,
+              background: RF_PALETTE.accent,
+              transform: `scale(${dotP})`,
+              boxShadow: `0 0 0 4px ${RF_PALETTE.bg}`,
+            }}/>
+            <svg style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
+              <line
+                x1={a.dot[0]} y1={a.dot[1]}
+                x2={a.dot[0] + (a.end[0] - a.dot[0]) * lineP}
+                y2={a.dot[1] + (a.end[1] - a.dot[1]) * lineP}
+                stroke={RF_PALETTE.accent} strokeWidth="1.25" strokeDasharray="3 4"
+              />
+            </svg>
+            <div style={{
+              position: 'absolute', left: a.end[0] + 12, top: a.end[1] - 14,
+              fontFamily: RF_FONT.mono, fontSize: 13, letterSpacing: '0.1em',
+              opacity: labelP, transform: `translateX(${(1 - labelP) * -6}px)`,
+            }}>
+              <div style={{ color: RF_PALETTE.accentInk, fontWeight: 500, textTransform: 'uppercase' }}>{a.label}</div>
+              <div style={{ color: RF_PALETTE.muted, marginTop: 4 }}>{a.sub}</div>
+            </div>
+          </React.Fragment>
+        );
+      })}
+    </React.Fragment>
+  );
+}
+
+function SceneStop({ start, end }) {
+  return (
+    <Sprite start={start} end={end}>
+      {({ localTime, duration }) => {
+        const settleE = Easing.easeOutQuart(clamp(localTime / 0.8, 0, 1));
+        const yStart = 1200, yEnd = -460;
+        const stripY = yStart + (yEnd - yStart) * settleE;
+        const annotP = clamp((localTime - 0.9) / 1.6, 0, 1);
+        const capE = Easing.easeOutCubic(clamp((localTime - 1.8) / 0.6, 0, 1));
+        const capExit = clamp((localTime - (duration - 0.4)) / 0.4, 0, 1);
+
+        return (
+          <React.Fragment>
+            <div style={{
+              position: 'absolute', left: 70, top: 0, bottom: 0, width: 470,
+              overflow: 'hidden',
+              maskImage: 'linear-gradient(to bottom, transparent 0, black 60px, black calc(100% - 60px), transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, black 60px, black calc(100% - 60px), transparent 100%)',
+            }}>
+              <div style={{
+                position: 'absolute', left: 55, top: 0,
+                transform: `translateY(${stripY}px)`,
+              }}>
+                {[RF_CARDS[1], RF_CARDS[4], RF_CARDS[8]].map((c, i) => (
+                  <div key={i} style={{ marginBottom: 40 }}>
+                    <FeedCard card={c} width={360} height={640} dim={i !== 1} highlight={i === 1 && settleE > 0.7}/>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Annotations progress={annotP}/>
+            <div style={{
+              position: 'absolute', right: 70, top: 96, width: 380,
+              fontFamily: RF_FONT.sans, color: RF_PALETTE.ink,
+              opacity: capE * (1 - capExit),
+              transform: `translateY(${(1 - capE) * 12}px)`,
+            }}>
+              <SectionStamp index={3} label="STOP"/>
+              <div style={{
+                marginTop: 24, fontSize: 56, fontWeight: 500,
+                lineHeight: 1.04, letterSpacing: '-0.03em',
+              }}>
+                We engineer<br/>
+                the <span style={{
+                  fontFamily: RF_FONT.serif, fontStyle: 'italic',
+                  fontWeight: 400, color: RF_PALETTE.accent,
+                }}>moment</span><br/>that lands.
+              </div>
+            </div>
+          </React.Fragment>
+        );
+      }}
+    </Sprite>
+  );
+}
+
+function SceneTagline({ start, end }) {
+  return (
+    <Sprite start={start} end={end}>
+      {({ localTime, duration }) => {
+        const a = Easing.easeOutCubic(clamp(localTime / 0.5, 0, 1));
+        const b = Easing.easeOutCubic(clamp((localTime - 0.45) / 0.55, 0, 1));
+        const c = Easing.easeOutBack(clamp((localTime - 0.85) / 0.55, 0, 1));
+        const exit = clamp((localTime - (duration - 0.35)) / 0.35, 0, 1);
+        const opacity = 1 - exit;
+
+        return (
+          <div style={{
+            position: 'absolute', inset: 0,
+            display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center',
+            fontFamily: RF_FONT.sans, color: RF_PALETTE.ink,
+            textAlign: 'center', opacity,
+          }}>
+            <div style={{ marginBottom: 36, opacity: a, transform: `translateY(${(1 - a) * 8}px)` }}>
+              <SectionStamp index={4} label="RETAIN"/>
+            </div>
+            <div style={{
+              fontSize: 82, fontWeight: 500,
+              letterSpacing: '-0.03em', lineHeight: 1.04,
+              whiteSpace: 'nowrap',
+              opacity: b, transform: `translateY(${(1 - b) * 18}px)`,
+            }}>We make every one</div>
+            <div style={{
+              marginTop: 12, fontFamily: RF_FONT.serif,
+              fontStyle: 'italic', fontWeight: 400,
+              fontSize: 220, lineHeight: 1, letterSpacing: '-0.04em',
+              color: RF_PALETTE.accent,
+              opacity: clamp(c, 0, 1),
+              transform: `translateY(${(1 - clamp(c, 0, 1)) * 28}px) scale(${0.92 + clamp(c, 0, 1) * 0.08})`,
+              transformOrigin: 'center',
+            }}>count.</div>
+          </div>
+        );
+      }}
+    </Sprite>
+  );
+}
+
+function SceneLogo({ start, end }) {
+  return (
+    <Sprite start={start} end={end}>
+      {({ localTime }) => {
+        const rule = Easing.easeOutQuart(clamp(localTime / 0.5, 0, 1));
+        const logo = Easing.easeOutCubic(clamp((localTime - 0.25) / 0.55, 0, 1));
+        const sub  = Easing.easeOutCubic(clamp((localTime - 0.7) / 0.45, 0, 1));
+        const cta  = Easing.easeOutCubic(clamp((localTime - 1.05) / 0.55, 0, 1));
+        return (
+          <div style={{
+            position: 'absolute', inset: 0,
+            display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center',
+            fontFamily: RF_FONT.sans, color: RF_PALETTE.ink,
+          }}>
+            <div style={{
+              width: 120, height: 1, background: RF_PALETTE.ink,
+              marginBottom: 48, transform: `scaleX(${rule})`, transformOrigin: 'center',
+            }}/>
+            <div style={{ opacity: logo, transform: `translateY(${(1 - logo) * 12}px)` }}>
+              <Logotype size={132} accentColor={RF_PALETTE.ink}/>
+            </div>
+            <div style={{
+              marginTop: 26, fontFamily: RF_FONT.mono,
+              fontSize: 14, letterSpacing: '0.22em',
+              color: RF_PALETTE.muted, textTransform: 'uppercase',
+              whiteSpace: 'nowrap', opacity: sub,
+            }}>Short-form video editing</div>
+            <div style={{
+              marginTop: 88, padding: '16px 26px 16px 30px',
+              border: `1px solid ${RF_PALETTE.ink}`, borderRadius: 999,
+              background: RF_PALETTE.ink, color: RF_PALETTE.bg,
+              fontFamily: RF_FONT.sans, fontSize: 18, fontWeight: 500,
+              letterSpacing: '-0.01em',
+              opacity: cta, transform: `translateY(${(1 - cta) * 12}px)`,
+              display: 'inline-flex', alignItems: 'center', gap: 14,
+              whiteSpace: 'nowrap',
+            }}>
+              <span style={{ whiteSpace: 'nowrap' }}>Work with us</span>
+              <span style={{
+                fontFamily: RF_FONT.mono, fontSize: 13, letterSpacing: '0.06em',
+                color: 'rgba(246,244,239,0.6)', whiteSpace: 'nowrap',
+              }}>barwezt@gmail.com</span>
+              <span style={{ fontSize: 16 }}>↗</span>
+            </div>
+          </div>
+        );
+      }}
+    </Sprite>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   app.jsx — sequence the 5 scenes; onEnd triggers transition
+   ═════════════════════════════════════════════════════════════════════════ */
+
+function App() {
+  return (
+    <Stage
+      width={1080} height={1080}
+      duration={15}
+      background={RF_PALETTE.bg}
+      loop={false}
+      onEnd={() => window.__introComplete && window.__introComplete()}
+    >
+      <SceneScroll  start={0.0}  end={3.8}/>
+      <SceneTimer   start={3.8}  end={6.8}/>
+      <SceneStop    start={6.8}  end={11.0}/>
+      <SceneTagline start={11.0} end={13.0}/>
+      <SceneLogo    start={13.0} end={15.0}/>
+    </Stage>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   Intro → Main site transition + site interactions
+   ═════════════════════════════════════════════════════════════════════════ */
+
+window.__introComplete = (function() {
+  let done = false;
+  return function() {
+    if (done) return;
+    done = true;
+    const overlay = document.getElementById('intro-overlay');
+    const main = document.getElementById('main-site');
+    overlay.classList.add('dismissed');
+    main.classList.add('visible');
+    document.body.classList.remove('intro-active');
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      initSite();
+    }, 800);
   };
-  
-  const observer = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('active');
-        observer.unobserve(entry.target);
+})();
+
+document.getElementById('skip-btn').addEventListener('click', window.__introComplete);
+
+function initSite() {
+  // Hero eyebrow + foot trigger
+  const eyebrow = document.querySelector('.hero-eyebrow');
+  const heroFoot = document.querySelector('.hero-foot');
+  if (eyebrow) eyebrow.classList.add('anim');
+  if (heroFoot) heroFoot.classList.add('anim');
+
+  // Hero title word-by-word reveal
+  const title = document.getElementById('hero-title');
+  if (title) {
+    const html = title.innerHTML;
+    const split = html.split(/(<[^>]*>)/).map(part => {
+      if (part.startsWith('<') && part.endsWith('>')) return part;
+      if (!part.trim()) return part;
+      return part.split(/(\s+)/).map(w => w.trim() ? `<span class="word">${w}</span>` : w).join('');
+    }).join('');
+    title.innerHTML = split;
+    title.querySelectorAll('.word').forEach((w, i) => {
+      w.style.animation = `fadeUp 0.85s ${0.25 + i * 0.085}s forwards cubic-bezier(0.16, 1, 0.3, 1)`;
+    });
+  }
+
+  // Scroll reveals
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('active');
+        observer.unobserve(e.target);
       }
     });
-  }, observerOptions);
-  
-  document.querySelectorAll('.reveal').forEach(el => {
-    observer.observe(el);
-  });
+  }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-  // Hover Glow effect on cards
+  // Card mouse-follow glow
   document.querySelectorAll('.card').forEach(card => {
     card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
     });
   });
 
-  // Dynamic Nav Background on Scroll
+  // Nav scroll behavior
   const nav = document.querySelector('nav');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-      nav.style.background = 'rgba(11, 11, 10, 0.9)';
-      nav.style.padding = '16px 52px';
-    } else {
-      nav.style.background = 'rgba(11, 11, 10, 0.6)';
-      nav.style.padding = '22px 52px';
-    }
-  });
+  if (nav) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.style.background = 'oklch(0.965 0.008 80 / 0.95)';
+        nav.style.padding = '16px 52px';
+      } else {
+        nav.style.background = 'oklch(0.965 0.008 80 / 0.85)';
+        nav.style.padding = '22px 52px';
+      }
+    });
+  }
+}
+
+// Safety fallback: dismiss intro after 17s in case React fails to load
+setTimeout(() => {
+  if (window.__introComplete) window.__introComplete();
+}, 17000);
 </script>
 
 </body>
