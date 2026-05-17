@@ -35,57 +35,10 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-body.intro-active { overflow: hidden; height: 100vh; }
-
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-
-/* ─── INTRO OVERLAY ─── */
-#intro-overlay {
-  position: fixed; inset: 0; z-index: 1000;
-  background: #0a0a0a;
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-#intro-overlay.dismissed {
-  opacity: 0;
-  pointer-events: none;
-}
-#root {
-  position: absolute; inset: 0;
-  width: 100vw; height: 100vh;
-}
-#skip-btn {
-  position: fixed; top: 22px; right: 26px; z-index: 1010;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.14);
-  color: rgba(246,244,239,0.65);
-  font-family: 'Geist Mono', ui-monospace, monospace;
-  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-  padding: 9px 16px;
-  cursor: pointer; border-radius: 4px;
-  transition: all 0.22s ease;
-  opacity: 0;
-  animation: fadeBtn 0.6s 1.8s forwards;
-}
-#skip-btn:hover {
-  background: rgba(255,255,255,0.12);
-  color: rgba(246,244,239,0.95);
-  border-color: rgba(255,255,255,0.24);
-}
-@keyframes fadeBtn { to { opacity: 1; } }
-
-/* ─── MAIN SITE ─── */
-#main-site {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-#main-site.visible {
-  opacity: 1;
-  visibility: visible;
-}
 
 /* ─── NAV ─── */
 nav {
@@ -118,11 +71,15 @@ nav {
   box-shadow: 0 10px 24px var(--accentGlow);
 }
 
-/* ─── HERO ─── */
+/* ─── HERO (split layout with embedded player) ─── */
 .hero {
-  padding: 180px 52px 120px;
+  padding: 140px 52px 100px;
   border-bottom: 1px solid var(--rule);
   position: relative; overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 80px;
+  align-items: center;
 }
 .hero::before {
   content: ''; position: absolute;
@@ -132,22 +89,22 @@ nav {
   z-index: 0; pointer-events: none;
 }
 .hero > * { position: relative; z-index: 1; }
+
+.hero-left { display: flex; flex-direction: column; }
 .hero-eyebrow {
   font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--muted); margin-bottom: 36px;
+  color: var(--muted); margin-bottom: 32px;
   display: flex; align-items: center; gap: 12px;
   opacity: 0; transform: translateY(20px);
-}
-.hero-eyebrow.anim {
-  animation: fadeUp 0.8s 0.1s forwards cubic-bezier(0.16, 1, 0.3, 1);
+  animation: fadeUp 0.85s 0.15s forwards cubic-bezier(0.16, 1, 0.3, 1);
 }
 .hero-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--accent); }
 h1 {
-  font-size: clamp(54px, 8vw, 112px);
-  font-weight: 400; line-height: 0.93;
+  font-size: clamp(46px, 5.8vw, 88px);
+  font-weight: 400; line-height: 0.96;
   letter-spacing: -0.035em;
-  max-width: 920px; margin-bottom: 56px;
+  margin-bottom: 36px;
   color: var(--ink);
 }
 .word { display: inline-block; opacity: 0; transform: translateY(28px) rotate(0.8deg); transform-origin: left bottom; }
@@ -156,14 +113,18 @@ h1 i, h1 em {
   font-style: italic; font-weight: 400;
   color: var(--accent);
 }
-.hero-foot {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 40px;
+.hero-sub {
+  font-size: 16px; color: var(--muted); line-height: 1.8;
+  max-width: 460px; font-weight: 300;
+  margin-bottom: 36px;
   opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.85s 1.4s forwards cubic-bezier(0.16, 1, 0.3, 1);
 }
-.hero-foot.anim {
-  animation: fadeUp 0.8s 0.9s forwards cubic-bezier(0.16, 1, 0.3, 1);
+.hero-cta-row {
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.85s 1.55s forwards cubic-bezier(0.16, 1, 0.3, 1);
 }
-.hero-sub { font-size: 15px; color: var(--muted); line-height: 1.85; max-width: 420px; font-weight: 300; }
 .btn {
   background: var(--ink); color: var(--bg);
   padding: 15px 34px;
@@ -179,6 +140,119 @@ h1 i, h1 em {
 }
 .btn:hover { background: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 30px var(--accentGlow); }
 .btn:hover::after { left: 100%; }
+.scroll-hint {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted);
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; padding: 14px 4px;
+  transition: color 0.25s;
+}
+.scroll-hint:hover { color: var(--ink); }
+.scroll-hint .arrow { transition: transform 0.25s; }
+.scroll-hint:hover .arrow { transform: translateY(2px); }
+
+/* ─── PLAYER (right side of hero) ─── */
+.hero-right {
+  display: flex; justify-content: center; align-items: center;
+  opacity: 0;
+  animation: playerIn 1.2s 0.5s forwards cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes playerIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.player {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  aspect-ratio: 1 / 1;
+  background: var(--bg);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px oklch(0.16 0.012 80 / 0.10),
+              0 8px 28px oklch(0.16 0.012 80 / 0.06);
+  border: 1px solid var(--rule);
+}
+#root { position: absolute; inset: 0; }
+
+/* Player corner badge */
+.player-badge {
+  position: absolute;
+  top: 14px; left: 14px;
+  z-index: 5;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 9px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted);
+  background: oklch(0.985 0.005 80 / 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 6px 10px; border-radius: 4px;
+  display: inline-flex; align-items: center; gap: 6px;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 0.6s 1.2s forwards;
+}
+.player-badge .badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+.player.ended .player-badge { opacity: 0; transition: opacity 0.3s; }
+
+/* Replay overlay */
+.replay-overlay {
+  position: absolute; inset: 0; z-index: 6;
+  display: flex; align-items: center; justify-content: center;
+  background: oklch(0.965 0.008 80 / 0.55);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: none; cursor: pointer; padding: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+}
+.player.ended .replay-overlay {
+  opacity: 1; visibility: visible;
+}
+.replay-pill {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 26px;
+  background: var(--ink); color: var(--bg);
+  border-radius: 999px;
+  font-family: 'Geist', sans-serif;
+  font-size: 12px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  transition: all 0.3s ease;
+  transform: scale(0.92);
+}
+.player.ended .replay-overlay .replay-pill {
+  transform: scale(1);
+  transition: transform 0.6s 0.1s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s;
+}
+.replay-overlay:hover .replay-pill {
+  background: var(--accent);
+  box-shadow: 0 12px 30px var(--accentGlow);
+}
+
+/* Progress hairline */
+.player-progress {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: oklch(0.16 0.012 80 / 0.06);
+  z-index: 4;
+  pointer-events: none;
+}
+.player-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0;
+  transition: width 0.08s linear;
+}
 
 /* ─── TICKER ─── */
 .ticker {
@@ -347,29 +421,26 @@ footer {
 @keyframes fadeUp { to { opacity: 1; transform: translateY(0) rotate(0deg); } }
 
 /* ─── RESPONSIVE ─── */
+@media (max-width: 1100px) {
+  .hero { gap: 56px; padding: 130px 36px 90px; }
+  .player { max-width: 520px; }
+}
 @media (max-width: 900px) {
-  nav, .hero, .section, .bottom, footer { padding-left: 24px; padding-right: 24px; }
+  nav, .section, .bottom, footer { padding-left: 24px; padding-right: 24px; }
   nav { padding-top: 18px; padding-bottom: 18px; }
+  .hero { grid-template-columns: 1fr; gap: 56px; padding: 130px 24px 80px; text-align: left; }
+  .hero-right { order: 2; }
+  .hero-left { order: 1; }
+  .player { max-width: 100%; }
   .process { grid-template-columns: 1fr; gap: 48px; }
   .process-left { position: static; }
   .bottom { grid-template-columns: 1fr; gap: 48px; text-align: center; justify-items: center; }
   .bottom-right p { text-align: center; }
-  .hero-foot { flex-direction: column; align-items: flex-start; gap: 28px; }
-  .hero { padding: 150px 24px 80px; }
   .card { padding: 36px 28px; }
 }
 </style>
 </head>
-<body class="intro-active">
-
-<!-- ─── INTRO OVERLAY ─── -->
-<div id="intro-overlay">
-  <div id="root" data-screen-label="t=00s"></div>
-  <button id="skip-btn">Skip →</button>
-</div>
-
-<!-- ─── MAIN SITE ─── -->
-<div id="main-site">
+<body>
 
 <nav>
   <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">Retention<b>Flow</b></div>
@@ -377,11 +448,30 @@ footer {
 </nav>
 
 <section class="hero">
-  <div class="hero-eyebrow">Short-Form Video Editing</div>
-  <h1 id="hero-title">3 seconds to<br>hook them. We make<br>every one <i>count.</i></h1>
-  <div class="hero-foot">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Short-Form Video Editing</div>
+    <h1 id="hero-title">3 seconds to<br>hook them. We make<br>every one <i>count.</i></h1>
     <p class="hero-sub">We turn your long-form content into short clips that stop the scroll — built around the moments your audience can't skip past.</p>
-    <a href="mailto:barwezt@gmail.com" class="btn">Work with us ↗</a>
+    <div class="hero-cta-row">
+      <a href="mailto:barwezt@gmail.com" class="btn">Work with us ↗</a>
+      <a href="#work" class="scroll-hint">See the work <span class="arrow">↓</span></a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="player" id="player">
+      <div class="player-badge"><span class="badge-dot"></span>Now playing</div>
+      <div id="root" data-screen-label="t=00s"></div>
+      <div class="player-progress"><div class="player-progress-fill" id="progress-fill"></div></div>
+      <button class="replay-overlay" id="replay-btn" aria-label="Replay">
+        <span class="replay-pill">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2.5 7a4.5 4.5 0 1 0 1.32-3.18M2.5 2v3h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Replay
+        </span>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -392,7 +482,7 @@ footer {
   </div>
 </div>
 
-<section class="section work">
+<section class="section work" id="work">
   <div class="block-label reveal">What we do</div>
   <div class="grid reveal" style="transition-delay:0.1s">
     <div class="card"><div class="card-top"></div>
@@ -517,34 +607,26 @@ footer {
   <div class="f-copy">© 2026 RetentionFlow</div>
 </footer>
 
-</div><!-- /#main-site -->
-
-<!-- React + Babel for the intro animation -->
+<!-- React + Babel for the embedded animation -->
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
 
 <script type="text/babel" data-presets="env,react">
 /* ═══════════════════════════════════════════════════════════════════════════
-   animations.jsx — Stage / Sprite / Easing / interpolation primitives
+   Stage / Sprite / Easing / interpolation primitives (embedded variant)
    ═════════════════════════════════════════════════════════════════════════ */
 
 const Easing = {
   linear: (t) => t,
   easeInQuad:    (t) => t * t,
   easeOutQuad:   (t) => t * (2 - t),
-  easeInOutQuad: (t) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t),
   easeInCubic:    (t) => t * t * t,
   easeOutCubic:   (t) => (--t) * t * t + 1,
   easeInOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1),
-  easeInQuart:    (t) => t * t * t * t,
   easeOutQuart:   (t) => 1 - (--t) * t * t * t,
-  easeInOutQuart: (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - 8 * (--t) * t * t * t),
-  easeInExpo:  (t) => (t === 0 ? 0 : Math.pow(2, 10 * (t - 1))),
-  easeOutExpo: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
   easeInSine:    (t) => 1 - Math.cos((t * Math.PI) / 2),
   easeOutSine:   (t) => Math.sin((t * Math.PI) / 2),
-  easeInOutSine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
   easeOutBack: (t) => {
     const c1 = 1.70158, c3 = c1 + 1;
     return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
@@ -558,8 +640,6 @@ const useTime = () => React.useContext(TimelineContext).time;
 const useTimeline = () => React.useContext(TimelineContext);
 
 const SpriteContext = React.createContext({ localTime: 0, progress: 0, duration: 0 });
-const useSprite = () => React.useContext(SpriteContext);
-
 function Sprite({ start = 0, end = Infinity, children, keepMounted = false }) {
   const { time } = useTimeline();
   const visible = time >= start && time <= end;
@@ -578,19 +658,24 @@ function Sprite({ start = 0, end = Infinity, children, keepMounted = false }) {
 function Stage({
   width = 1080, height = 1080, duration = 15,
   background = '#f3efe7',
-  loop = false, autoplay = true, onEnd,
+  loop = false, autoplay = true, paused: externalPaused = false,
+  onEnd, onTime,
   children,
 }) {
   const [time, setTime] = React.useState(0);
-  const [playing, setPlaying] = React.useState(autoplay);
+  const [internalPlaying, setInternalPlaying] = React.useState(autoplay);
   const [scale, setScale] = React.useState(1);
 
   const stageRef = React.useRef(null);
   const rafRef = React.useRef(null);
   const lastTsRef = React.useRef(null);
   const onEndRef = React.useRef(onEnd);
+  const onTimeRef = React.useRef(onTime);
   const onEndCalledRef = React.useRef(false);
   React.useEffect(() => { onEndRef.current = onEnd; }, [onEnd]);
+  React.useEffect(() => { onTimeRef.current = onTime; }, [onTime]);
+
+  const playing = internalPlaying && !externalPaused;
 
   React.useEffect(() => {
     if (!stageRef.current) return;
@@ -618,13 +703,14 @@ function Stage({
           if (loop) { next = next % duration; }
           else {
             next = duration;
-            setPlaying(false);
+            setInternalPlaying(false);
             if (!onEndCalledRef.current && onEndRef.current) {
               onEndCalledRef.current = true;
               setTimeout(onEndRef.current, 0);
             }
           }
         }
+        if (onTimeRef.current) onTimeRef.current(next, duration);
         return next;
       });
       rafRef.current = requestAnimationFrame(step);
@@ -642,7 +728,8 @@ function Stage({
     <div ref={stageRef} style={{
       position: 'absolute', inset: 0,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: '#0a0a0a', overflow: 'hidden',
+      background: 'transparent',
+      overflow: 'hidden',
     }}>
       <div style={{
         width, height, background,
@@ -650,7 +737,6 @@ function Stage({
         transform: `scale(${scale})`,
         transformOrigin: 'center',
         flexShrink: 0,
-        boxShadow: '0 30px 90px rgba(0,0,0,0.45)',
         overflow: 'hidden',
       }}>
         <TimelineContext.Provider value={ctxValue}>
@@ -662,7 +748,7 @@ function Stage({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   components.jsx — design tokens + visual components
+   Design tokens + visual components
    ═════════════════════════════════════════════════════════════════════════ */
 
 const RF_PALETTE = {
@@ -792,7 +878,7 @@ function SectionStamp({ index, label, color = RF_PALETTE.muted }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   scenes.jsx — 5 scenes
+   5 scenes
    ═════════════════════════════════════════════════════════════════════════ */
 
 function SceneScroll({ start, end }) {
@@ -808,7 +894,6 @@ function SceneScroll({ start, end }) {
         const capOpacity = Easing.easeOutCubic(capIn) * (1 - capOut);
         const capY = (1 - Easing.easeOutCubic(capIn)) * 16;
         const attnVal = 1.7 - yEase * 1.4;
-
         return (
           <React.Fragment>
             <div style={{
@@ -830,7 +915,6 @@ function SceneScroll({ start, end }) {
                 ))}
               </div>
             </div>
-
             <div style={{
               position: 'absolute', right: 70, top: 0, bottom: 0, width: 400,
               display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
@@ -851,7 +935,6 @@ function SceneScroll({ start, end }) {
                   }}>scrolling.</span>
                 </div>
               </div>
-
               <div style={{
                 fontFamily: RF_FONT.mono, fontSize: 13, letterSpacing: '0.14em',
                 color: RF_PALETTE.muted, textTransform: 'uppercase',
@@ -896,7 +979,6 @@ function SceneTimer({ start, end }) {
         const numScale = 1 + pulse * 0.045;
         const isZero = remaining === 0;
         const numColor = isZero ? RF_PALETTE.accent : RF_PALETTE.ink;
-
         return (
           <div style={{
             position: 'absolute', inset: 0,
@@ -904,9 +986,7 @@ function SceneTimer({ start, end }) {
             alignItems: 'center', justifyContent: 'center',
             fontFamily: RF_FONT.sans, color: RF_PALETTE.ink, opacity,
           }}>
-            <div style={{ marginBottom: 36 }}>
-              <SectionStamp index={2} label="WINDOW"/>
-            </div>
+            <div style={{ marginBottom: 36 }}><SectionStamp index={2} label="WINDOW"/></div>
             <div style={{
               fontFamily: RF_FONT.serif, fontStyle: 'italic', fontWeight: 400,
               fontSize: 520, lineHeight: 0.88, letterSpacing: '-0.06em',
@@ -993,7 +1073,6 @@ function SceneStop({ start, end }) {
         const annotP = clamp((localTime - 0.9) / 1.6, 0, 1);
         const capE = Easing.easeOutCubic(clamp((localTime - 1.8) / 0.6, 0, 1));
         const capExit = clamp((localTime - (duration - 0.4)) / 0.4, 0, 1);
-
         return (
           <React.Fragment>
             <div style={{
@@ -1048,7 +1127,6 @@ function SceneTagline({ start, end }) {
         const c = Easing.easeOutBack(clamp((localTime - 0.85) / 0.55, 0, 1));
         const exit = clamp((localTime - (duration - 0.35)) / 0.35, 0, 1);
         const opacity = 1 - exit;
-
         return (
           <div style={{
             position: 'absolute', inset: 0,
@@ -1135,17 +1213,59 @@ function SceneLogo({ start, end }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   app.jsx — sequence the 5 scenes; onEnd triggers transition
+   AppContainer — handles replay (via key) + viewport pause
    ═════════════════════════════════════════════════════════════════════════ */
 
-function App() {
+function AppContainer() {
+  const [stageKey, setStageKey] = React.useState(0);
+  const [paused, setPaused] = React.useState(false);
+
+  React.useEffect(() => {
+    const playerEl = document.getElementById('player');
+    const progressFill = document.getElementById('progress-fill');
+
+    // Pause when scrolled out of view
+    const io = new IntersectionObserver(([entry]) => {
+      setPaused(!entry.isIntersecting);
+    }, { threshold: 0.25 });
+    if (playerEl) io.observe(playerEl);
+
+    // Replay button
+    const replayBtn = document.getElementById('replay-btn');
+    const onReplay = () => {
+      if (playerEl) playerEl.classList.remove('ended');
+      if (progressFill) progressFill.style.width = '0%';
+      setStageKey(k => k + 1);
+    };
+    if (replayBtn) replayBtn.addEventListener('click', onReplay);
+
+    return () => {
+      io.disconnect();
+      if (replayBtn) replayBtn.removeEventListener('click', onReplay);
+    };
+  }, []);
+
+  const handleEnd = React.useCallback(() => {
+    const playerEl = document.getElementById('player');
+    if (playerEl) playerEl.classList.add('ended');
+  }, []);
+
+  const handleTime = React.useCallback((t, dur) => {
+    const fill = document.getElementById('progress-fill');
+    if (fill) fill.style.width = `${(t / dur) * 100}%`;
+  }, []);
+
   return (
     <Stage
+      key={stageKey}
       width={1080} height={1080}
       duration={15}
       background={RF_PALETTE.bg}
       loop={false}
-      onEnd={() => window.__introComplete && window.__introComplete()}
+      autoplay={true}
+      paused={paused}
+      onEnd={handleEnd}
+      onTime={handleTime}
     >
       <SceneScroll  start={0.0}  end={3.8}/>
       <SceneTimer   start={3.8}  end={6.8}/>
@@ -1156,94 +1276,63 @@ function App() {
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+ReactDOM.createRoot(document.getElementById('root')).render(<AppContainer/>);
 </script>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
-   Intro → Main site transition + site interactions
+   Site interactions (run immediately — site is visible from the start)
    ═════════════════════════════════════════════════════════════════════════ */
 
-window.__introComplete = (function() {
-  let done = false;
-  return function() {
-    if (done) return;
-    done = true;
-    const overlay = document.getElementById('intro-overlay');
-    const main = document.getElementById('main-site');
-    overlay.classList.add('dismissed');
-    main.classList.add('visible');
-    document.body.classList.remove('intro-active');
-    setTimeout(() => {
-      overlay.style.display = 'none';
-      initSite();
-    }, 800);
-  };
+// Hero title word-by-word reveal
+(function() {
+  const title = document.getElementById('hero-title');
+  if (!title) return;
+  const html = title.innerHTML;
+  const split = html.split(/(<[^>]*>)/).map(part => {
+    if (part.startsWith('<') && part.endsWith('>')) return part;
+    if (!part.trim()) return part;
+    return part.split(/(\s+)/).map(w => w.trim() ? `<span class="word">${w}</span>` : w).join('');
+  }).join('');
+  title.innerHTML = split;
+  title.querySelectorAll('.word').forEach((w, i) => {
+    w.style.animation = `fadeUp 0.85s ${0.35 + i * 0.085}s forwards cubic-bezier(0.16, 1, 0.3, 1)`;
+  });
 })();
 
-document.getElementById('skip-btn').addEventListener('click', window.__introComplete);
-
-function initSite() {
-  // Hero eyebrow + foot trigger
-  const eyebrow = document.querySelector('.hero-eyebrow');
-  const heroFoot = document.querySelector('.hero-foot');
-  if (eyebrow) eyebrow.classList.add('anim');
-  if (heroFoot) heroFoot.classList.add('anim');
-
-  // Hero title word-by-word reveal
-  const title = document.getElementById('hero-title');
-  if (title) {
-    const html = title.innerHTML;
-    const split = html.split(/(<[^>]*>)/).map(part => {
-      if (part.startsWith('<') && part.endsWith('>')) return part;
-      if (!part.trim()) return part;
-      return part.split(/(\s+)/).map(w => w.trim() ? `<span class="word">${w}</span>` : w).join('');
-    }).join('');
-    title.innerHTML = split;
-    title.querySelectorAll('.word').forEach((w, i) => {
-      w.style.animation = `fadeUp 0.85s ${0.25 + i * 0.085}s forwards cubic-bezier(0.16, 1, 0.3, 1)`;
-    });
-  }
-
-  // Scroll reveals
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('active');
-        observer.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-  // Card mouse-follow glow
-  document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
-      card.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
-    });
+// Scroll reveals
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('active');
+      revealObs.unobserve(e.target);
+    }
   });
+}, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
 
-  // Nav scroll behavior
-  const nav = document.querySelector('nav');
-  if (nav) {
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 50) {
-        nav.style.background = 'oklch(0.965 0.008 80 / 0.95)';
-        nav.style.padding = '16px 52px';
-      } else {
-        nav.style.background = 'oklch(0.965 0.008 80 / 0.85)';
-        nav.style.padding = '22px 52px';
-      }
-    });
-  }
+// Card mouse-follow glow
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
+    card.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
+  });
+});
+
+// Nav scroll behavior
+const nav = document.querySelector('nav');
+if (nav) {
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      nav.style.background = 'oklch(0.965 0.008 80 / 0.95)';
+      nav.style.padding = '16px 52px';
+    } else {
+      nav.style.background = 'oklch(0.965 0.008 80 / 0.85)';
+      nav.style.padding = '22px 52px';
+    }
+  });
 }
-
-// Safety fallback: dismiss intro after 17s in case React fails to load
-setTimeout(() => {
-  if (window.__introComplete) window.__introComplete();
-}, 17000);
 </script>
 
 </body>
